@@ -16,6 +16,8 @@
              หน้า จัดการ Lot order (v5.9): lotTake() -> lotGroup() -> drawLot()
              เช็ค Mirror (v6.0): เลือกโฟลเดอร์เจาะ -> takeNames() -> mirRun()
              -> mirBox() · แก้ไฟล์ที่ mirFix() (ย้ายมาจาก MPR Mirror Check)
+             หาโฟลเดอร์เจาะเอง (v6.9): เปิดกล่อง -> autoFind() -> useRoot() -> findJobDirs() -> gotDir() -> takeNames()
+             โฟลเดอร์หลักที่จำไว้อยู่ใน IndexedDB recheck_drill_root
              หน้า ชื่อไทย Article (v6.1): ingest() -> artBomSchedule() -> artBomCheck()
              -> artSaveRows() (ถ้าเปิดเติมอัตโนมัติ) -> artDraw() · ค้นจาก AX: artScan()
              แตกไส้ BOM แท็บ Fitting (v6.2): ingest() -> fxCompute() · ไฟล์ BOM: fxLoadFile() -> IndexedDB recheck_bom_src
@@ -925,9 +927,10 @@ button.artpill:hover{filter:brightness(.96)}
 /* ---- APP_META: แหล่งความจริงเดียวของเวอร์ชัน · แสดงบนหัวแอปและชื่อแท็บ ---- */
 const APP_META = {
   name: "ReCheck Bom",
-  version: "6.8",
-  build: "2026-11-23/xy-in-code",
+  version: "6.9",
+  build: "2026-12-14/find-drill-folder",
   changelog: [
+    ["6.9","2026-12-14","FEAT เช็คไฟล์เจาะ: เปิดมาแล้วหาโฟลเดอร์งานให้เองจากเลขงาน 10 หลัก · ผู้ใช้ 14/12 “ให้โปรแกรม หาตามเลข 10 หลัก ให้โฟลเดอร์ BHX055” · “ไม่ต้องเพิ่มปุ่มใหม่ … น้องเปิดขึ้นมาก็เห็น โฟลเดอร์ เลย” · “จะได้ไม่ต้องไปเลือก path ต่อจาก bhx055 เอง” — ครั้งแรกของเครื่อง กดปุ่มเดิม เลือกโฟลเดอร์ แล้วเลือกโฟลเดอร์หลัก (เช่น Weeke_BHX055) ครั้งเดียว โปรแกรมจำไว้ · ครั้งต่อไปเปิดกล่องมา = หาโฟลเดอร์ที่มีเลขงาน (10 ตัวหน้าของบาร์โค้ดใน BOM) ขึ้นพาธเต็ม แล้วอ่านไฟล์ให้เลย ไม่ต้องพึ่งชื่อไฟล์ BOM · เจอหลายโฟลเดอร์ = ให้เลือก · ยังไม่เคยเลือกโฟลเดอร์หลัก + ชื่อไฟล์ไม่มีเลขงาน = เอาชื่อโฟลเดอร์จากประวัติที่เครื่องอื่นเคยสแกนมาแสดง · เปิดซ้ำแล้วไฟล์เหมือนรอบก่อน = ไม่เก็บหลักฐานซ้ำ · แบบเดิม (คัดลอกพาธ / เลือกโฟลเดอร์งานเอง / ลากมาวาง / วางเลขเอง) ยังใช้ได้เหมือนเดิม"],
     ["6.8","2026-11-23","FIX แก้ X เป็น Y ไม่ขึ้นเมื่อคอลัมน์ผิวไม่ใช่ X · ผู้ใช้ 23/11 “เงื่อนไขเดิมมีเช็คเปลี่ยนค่า X เป็น Y ทำไมอันนี้หายไป” — ไฟล์ HPPKY: CutRiteMaterialCode = PB16G03P0024XG03P0024X แต่ SurfaceBeforeCutTop / Bottom = G03P0024Y → เดิมหาตัวชี้ไม่เจอ (ขึ้น “ไม่มี X ให้แก้”) · ตอนนี้ถ้าคอลัมน์ผิวไม่ได้ทำให้เปลี่ยน จะแยกรหัสไม้ 22 ตัว (ไส้ 4 + ผิวบน 9 + ผิวล่าง 9) แล้วแก้ผิวที่ขึ้นต้น G ลงท้าย X เป็น Y ในรหัสไม้ (PB16G03P0024XG03P0024X → PB16G03P0024YG03P0024Y) · คอลัมน์ผิวไม่ถูกแตะเหมือนเดิม · แถวที่แก้จากคอลัมน์ผิวได้ = แบบเดิมทุกอย่าง · ย้อนกลับ / ไฮไลต์ / ส่งเข้า Production เหมือนเดิม"],
     ["6.7","2026-11-21","FEAT เปิดไฟล์ Packing list (ItemCode · Quantitiy · Length · Width) ได้ · ผู้ใช้ 21/11 “ให้มันทำได้ 2 แบบเหมือนกันไปเลย (เหมือน Import BOM Fitting ของ Production) จะได้ไม่งง ทำแต่โปรแกรมเดียวพอ” → หาแถวหัวตารางเอง (หัวไม่อยู่แถวแรกก็ได้) · เข้าแท็บ BOM Fitting · ไม่เอาคอลัมน์ราคา / ยอดเงิน · เช็คโค้ด ItemCode · ▶ ส่งเข้า Production = หน้าต่าง Import Fitting ของ Production (หารหัสสั่งตัดตามขนาด · ติ๊กแปลงรหัสสั่งซื้อ = คิดเป็นเส้นยาว) · export_item / export_fitting เหมือนเดิม"],
     ["6.6","2026-11-21","FEAT เปิดจาก Production Nexus (V333 ขึ้นไป) = เช็คโค้ดกับ Fitting Global + Fitting BOM ของ Production · ผู้ใช้ 21/11 “ต้องทำให้ Import bom to AX ลิงก์จาก Fitting BOM กับ Fitting Global ในโปรแกรมโปรดักชั่น ตอนนี้เหมือนไม่ได้เชื่อมต่อ” → ข้อมูลชุดเดียวกับที่ Production ดึงจาก AX (Fitting Global + BOM ใน AX) แทน Supabase ของแอปส่งตั้ง Code AX · มีโค้ด = อยู่ใน Fitting Global หรือมี BOM ใน AX (การ์ดบอก BOM กี่รายการ) · Production รุ่นเก่า / ปิดไปแล้ว = เช็คกับ Supabase แบบเดิม · เปิดหน้านี้เอง = เหมือน v6.5 · แตกไส้ BOM ทำที่ Production (ผู้ใช้ 16:17)"],
@@ -2255,6 +2258,50 @@ function joinWin(root, sub){
   return r ? r + "\\" + sub : sub;
 }
 
+/* ───────── หาโฟลเดอร์งานจากเลขงาน 10 หลักเอง (v6.9) ─────────
+   เบราว์เซอร์เปิดโฟลเดอร์ในเครือข่ายเองไม่ได้ ต้องมีคนเลือกโฟลเดอร์หลัก (Weeke_BHX055) ให้ 1 ครั้งต่อเครื่อง
+   เลือกแล้วเก็บ handle ไว้ใน IndexedDB แยกต่างหาก (ไม่ปนกับไฟล์ BOM ใน recheck_bom_src)
+   เก็บแยกตามชื่อท้ายของพาธหลัก เปลี่ยนไปเครื่องเจาะอื่นก็จำของเครื่องนั้นแยกกัน */
+const DROOT_DB = "recheck_drill_root";
+function drootDo(mode, fn){
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("ไม่มี IndexedDB"));
+    const q = indexedDB.open(DROOT_DB, 1);
+    q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains("roots")) q.result.createObjectStore("roots", { keyPath: "id" }); };
+    q.onerror = () => rej(q.error || new Error("เปิด IndexedDB ไม่ได้"));
+    q.onsuccess = () => {
+      const db = q.result;
+      try{
+        const tx = db.transaction("roots", mode), rq = fn(tx.objectStore("roots"));
+        tx.oncomplete = () => { db.close(); res(rq ? rq.result : undefined); };
+        tx.onerror = tx.onabort = () => { db.close(); rej(tx.error || new Error("IndexedDB")); };
+      }catch(e){ db.close(); rej(e); }
+    };
+  });
+}
+const drootGet = id => drootDo("readonly", st => st.get(id)).catch(() => null);
+const drootPut = rec => drootDo("readwrite", st => st.put(rec)).catch(() => null);
+const pathSeg = p => String(p || "").trim().split(/[\\/]+/).filter(Boolean).pop() || "";
+const jobNumRe = num => new RegExp("(^|\\D)" + num + "(\\D|$)");
+const DFIND_MAX = 60000;                  // กันโฟลเดอร์หลักใหญ่ผิดปกติ
+
+/* หาโฟลเดอร์ชั้นแรกที่มีเลขงาน · รู้ชื่อเต็มจากชื่อไฟล์ = ลองเปิดตรง ๆ ก่อน (เร็วกว่าไล่ทั้งโฟลเดอร์) */
+async function findJobDirs(root, num, name, tick){
+  if (name){
+    try{ return { hit: [await root.getDirectoryHandle(name)], n: 1 }; }catch(_){}
+  }
+  const re = jobNumRe(num), hit = [];
+  let n = 0;
+  for await (const [nm, h] of root.entries()){
+    n++;
+    if (h.kind === "directory" && re.test(nm)) hit.push(h);
+    if (tick && n % 200 === 0) await tick(n);
+    if (n >= DFIND_MAX) break;
+  }
+  hit.sort((a, b) => a.name.localeCompare(b.name));
+  return { hit, n };
+}
+
 /* ชื่อไฟล์ -> เลขบาร์โค้ด · ตัดนามสกุลแล้วดึงเฉพาะกลุ่มตัวเลข 6 หลักขึ้นไป */
 function codesFromNames(names){
   const out = [], seen = new Set();
@@ -2413,6 +2460,18 @@ async function drillScanLoad(job, n){
     .limit(n || 6);
   if (error) throw new Error(error.message);
   return data || [];
+}
+
+/* v6.9: เลขงาน 10 หลัก -> ชื่อโฟลเดอร์ที่เคยสแกน (เครื่องไหนก็ได้) ใช้ตอนชื่อไฟล์ BOM ไม่มีเลขงาน */
+async function drillJobNames(num){
+  const client = getSb();
+  if (!client) return [];
+  const { data, error } = await client.from(DRILL_TABLE).select("job")
+    .like("job", num + "%").order("scanned_at", { ascending: false }).limit(30);
+  if (error) return [];
+  const re = jobNumRe(num), out = [];
+  (data || []).forEach(x => { const j = String(x.job || ""); if (re.test(j) && !out.includes(j)) out.push(j); });
+  return out;
 }
 
 async function drillScanSave(row){
@@ -2915,6 +2974,7 @@ $("drill").onclick = () => {
       '<p class="dnote" style="margin-top:9px;font-size:11.5px">' +
       "เบราว์เซอร์อ่านไฟล์จากพาธที่พิมพ์เองไม่ได้ (กันเว็บแอบอ่านไฟล์ในเครื่อง) " +
       "กด <b>คัดลอกพาธ</b> แล้วกด <b>เลือกโฟลเดอร์</b> วางพาธในช่องบนของหน้าต่างที่เปิดมา กด Enter " +
+      "\u00B7 เลือกโฟลเดอร์หลัก (เช่น <b>Weeke_BHX055</b>) แค่ครั้งเดียว โปรแกรมจำไว้และหาโฟลเดอร์งานจากเลข 10 หลักให้เองทุกครั้งที่เปิด " +
       "\u00B7 อ่านไฟล์ในเครื่อง ส่งขึ้นฐานข้อมูลแค่รายชื่อไฟล์กับเวลาไว้เป็นหลักฐาน</p>" +
     "</div>" +
     '<div class="dmir" id="dmir" data-tab="' + mirTab(t) + '"></div>' +
@@ -3021,7 +3081,7 @@ $("drill").onclick = () => {
   };
 
   /* v5.3/v5.4: รายงานว่าโฟลเดอร์นี้ถูกแตะเมื่อไร และมีอะไรเพิ่มจากรอบก่อน */
-  const renderWatch = async (files, label) => {
+  const renderWatch = async (files, label, auto) => {
     const groups = timeGroups(files);
     let html = "";
 
@@ -3074,7 +3134,11 @@ $("drill").onclick = () => {
 
     /* 2) บันทึกรอบนี้ · ขึ้นฐานข้อมูลเป็นหลัก เก็บในเครื่องเป็นสำรองด้วย */
     let saved = "";
-    try{
+    /* v6.9: โปรแกรมเปิดโฟลเดอร์ให้เองทุกครั้งที่เปิดกล่อง ไฟล์เหมือนรอบก่อนทุกไฟล์ = ไม่ต้องเก็บแถวซ้ำ */
+    const pf = prev && prev.files ? prev.files : null, fk = Object.keys(fileMap);
+    const sameAsPrev = auto && pf && fk.length > 0 && Object.keys(pf).length === fk.length && fk.every(n => pf[n] === fileMap[n]);
+    if (sameAsPrev) saved = "เหมือนหลักฐานรอบก่อนทุกไฟล์ ไม่ต้องเก็บซ้ำ";
+    else try{
       const ok = await drillScanSave({
         job: label,
         machine: ($("dpath").value.trim().split(/[\\/]/).filter(Boolean).pop() || ""),
@@ -3138,7 +3202,7 @@ $("drill").onclick = () => {
 
   /* v6.0: root = โฟลเดอร์ที่เปิดผ่าน showDirectoryPicker / ลากวาง (ได้ handle) ใช้ตอนแก้ไฟล์ Mirror
      ทางสำรองไม่มี root -> เช็ค Mirror ได้ แต่แก้ไฟล์ไม่ได้ */
-  const takeNames = (names, label, root) => {
+  const takeNames = (names, label, root, auto) => {
     /* โฟลเดอร์งานมักมีไฟล์อื่นปนอยู่ (log, รายการงาน) ที่ชื่อมีตัวเลขยาวเหมือนกัน
        ถ้าเจอ .mpr ก็เอาเฉพาะ .mpr ไม่งั้นรับหมดเผื่อโรงงานใช้นามสกุลอื่น */
     const mpr = names.filter(f => /\.mpr$/i.test(f.n));
@@ -3168,8 +3232,9 @@ $("drill").onclick = () => {
           " ไฟล์แล้วหยุด โฟลเดอร์ที่เลือกน่าจะกว้างเกินไป ลองเลือกเฉพาะโฟลเดอร์งานใบนี้</b>"
         : "");
     recalc();
-    renderWatch(use, label).catch(e => {
-      $("dwatch").innerHTML = '<div class="dmiss">เทียบหลักฐานไม่สำเร็จ: ' + esc(e.message || e) + "</div>";
+    renderWatch(use, label, auto).catch(e => {
+      const w = $("dwatch");            // ปิดกล่องไปก่อนอ่านเสร็จ = ไม่มีที่ให้เขียน
+      if (w) w.innerHTML = '<div class="dmiss">เทียบหลักฐานไม่สำเร็จ: ' + esc(e.message || e) + "</div>";
     });
   };
   /* บอกความคืบหน้าระหว่างไล่อ่าน แล้วคายจังหวะให้หน้าจอวาดใหม่
@@ -3184,7 +3249,7 @@ $("drill").onclick = () => {
     const root = $("dpath").value.trim().replace(/[\\/]+$/, "");   // ตัดสแลชท้ายทิ้ง
     if (root) localStorage.setItem(LS_DPATH, root);
     $("dfull").value = joinWin(root, job.name);
-    $("dhint").innerHTML = job.name
+    $("dhint").innerHTML = job.hint ? job.hint : job.name
       ? "โฟลเดอร์งานนี้คือ <b>" + esc(job.name) + "</b> \u2014 ได้จาก" + esc(job.from) +
         " <code>" + esc(t.file) + "</code>"
       : (job.jobs && job.jobs.length
@@ -3208,21 +3273,138 @@ $("drill").onclick = () => {
       $("dfull").setAttribute("readonly", "readonly"); done();
     }
   };
-  $("dpath").oninput = syncPath;
+  $("dpath").oninput = () => { job.hint = ""; syncPath(); };
   $("dfull").onclick = function(){ this.select(); };
   syncPath();
 
+  /* v6.9: หาโฟลเดอร์งานจากเลขงาน 10 หลักในโฟลเดอร์หลักที่เครื่องนี้จำไว้
+     fseq = เลขรอบ · คนกดเลือก / ลากมาวางเอง หรือปิดกล่อง = รอบที่ค้างอยู่เลิกเอง */
+  const dsrcEl = $("dsrc"), fileName0 = job.name;
+  const jobNum = (String(job.name || "").match(/^\d{10}(?!\d)/) || [bomJobs[0] || ""])[0];
+  let fseq = 0;
+  const alive = q => q === fseq && $("dsrc") === dsrcEl;
+  const isJobDir = nm => jobNum && jobNumRe(jobNum).test(nm);
+
+  const readDir = async (dir, q, auto) => {
+    $("dfrom").textContent = "กำลังไล่อ่านชื่อไฟล์\u2026";
+    const names = [];
+    await walkDirHandle(dir, names, 0, n => {
+      if (!alive(q)) throw new DOMException("เลิกแล้ว", "AbortError");
+      return tick(n);
+    });
+    if (alive(q)) takeNames(names, dir.name, dir, auto);
+  };
+  const gotDir = async (dir, rootName, q, auto) => {
+    job.name = dir.name; job.from = "เลขงาน " + jobNum + " ในไฟล์";
+    job.hint = "เจอโฟลเดอร์ <b>" + esc(dir.name) + "</b> \u2014 หาจากเลขงาน <b>" + esc(jobNum) + "</b> ใน " + esc(rootName) + " ให้แล้ว";
+    syncPath();
+    if (auto && String(t.drillText || "").trim()){          // เคยอ่าน / วางเลขไว้แล้ว ไม่ทับของเดิม
+      $("dfrom").innerHTML = "ยังใช้รายการเลขที่อ่านไว้รอบก่อน \u00B7 จะอ่านใหม่ ล้างช่องเลขด้านล่างแล้วเปิดกล่องนี้อีกครั้ง";
+      return;
+    }
+    await readDir(dir, q, auto);
+  };
+  const useRoot = async (root, q, auto) => {
+    $("dfrom").textContent = "กำลังหาโฟลเดอร์ของงาน " + jobNum + " ใน " + root.name + "\u2026";
+    const res = await findJobDirs(root, jobNum, fileName0, n => {
+      if (!alive(q)) throw new DOMException("เลิกแล้ว", "AbortError");
+      $("dfrom").textContent = "กำลังหาโฟลเดอร์ของงาน " + jobNum + " ใน " + root.name + "\u2026 ดูแล้ว " + n.toLocaleString("th-TH");
+      return new Promise(r2 => setTimeout(r2, 0));
+    });
+    if (!alive(q)) return;
+    if (res.hit.length === 1) return gotDir(res.hit[0], root.name, q, auto);
+    if (!res.hit.length){
+      job.hint = "ไม่พบโฟลเดอร์ที่มีเลขงาน <b>" + esc(jobNum) + "</b> ใน " + esc(root.name) +
+        " (ดูแล้ว " + res.n.toLocaleString("th-TH") + " รายการ) \u2014 งานนี้อาจยังไม่ได้ทำไฟล์เจาะ หรืออยู่เครื่องอื่น เลือกโฟลเดอร์เองได้ตามปกติ";
+      syncPath();
+      $("dfrom").textContent = "หรือลากโฟลเดอร์จาก File Explorer มาวางในกรอบนี้";
+      return;
+    }
+    job.hint = "เจอ " + res.hit.length + " โฟลเดอร์ที่มีเลขงาน <b>" + esc(jobNum) + "</b> ใน " + esc(root.name) + " \u2014 กดเลือกอันที่ต้องการ: " +
+      res.hit.map((h, i) => '<button type="button" class="dlink" data-dj="' + i + '">' + esc(h.name) + "</button>").join("  \u00B7  ");
+    syncPath();
+    $("dfrom").textContent = "";
+    $("dhint").onclick = e => {
+      const b = e.target.closest("[data-dj]");
+      if (b) gotDir(res.hit[+b.dataset.dj], root.name, ++fseq, false).catch(() => {});
+    };
+  };
+  /* โฟลเดอร์ที่คนเลือก / ลากมา เป็นโฟลเดอร์หลักหรือเปล่า · ใช่ = จำไว้แล้วคืนตัวโฟลเดอร์หลัก
+     ชื่อตรงกับท้ายพาธหลัก · หรือเลือกชั้นบนมา (NCData) · หรือข้างในมีโฟลเดอร์ของเลขงานนี้ */
+  const asRoot = async dir => {
+    if (!jobNum || isJobDir(dir.name)) return null;
+    const seg = pathSeg($("dpath").value);
+    let root = seg && dir.name.toLowerCase() === seg.toLowerCase() ? dir : null;
+    if (!root && seg){ try{ root = await dir.getDirectoryHandle(seg); }catch(_){} }
+    if (!root){ try{ if ((await findJobDirs(dir, jobNum, "")).hit.length) root = dir; }catch(_){} }
+    if (root) await drootPut({ id: (seg || root.name).toUpperCase(), h: root, at: Date.now() });
+    return root;
+  };
+  const takeDir = async (dir, q) => {
+    const root = await asRoot(dir);
+    if (!alive(q)) return;
+    return root ? useRoot(root, q, false) : readDir(dir, q, false);
+  };
+  const autoFind = async () => {
+    if (!jobNum) return;
+    const q = ++fseq, seg = pathSeg($("dpath").value), can = !!window.showDirectoryPicker;
+    let rec = null, root = null;
+    if (can && seg){
+      rec = await drootGet(seg.toUpperCase());
+      if (rec && rec.h){
+        let p = "granted";
+        try{
+          p = rec.h.queryPermission ? await rec.h.queryPermission({ mode: "read" }) : "granted";
+          if (p !== "granted") p = await rec.h.requestPermission({ mode: "read" });   // ยังอยู่ในจังหวะที่คนกดเปิดกล่อง
+        }catch(_){ p = "denied"; }
+        if (p === "granted") root = rec.h;
+      }
+    }
+    if (!alive(q)) return;
+    if (root){
+      try{ return await useRoot(root, q, true); }
+      catch(e){
+        if (!alive(q) || (e && e.name === "AbortError")) return;
+        job.hint = "เปิด <b>" + esc(root.name) + "</b> ไม่ได้ \u2014 เช็กว่าเครื่องนี้ต่อเครือข่ายโรงงานอยู่ หรือกด <b>เลือกโฟลเดอร์</b> แล้วเลือก " + esc(root.name) + " ใหม่";
+        syncPath();
+        $("dfrom").textContent = "หรือลากโฟลเดอร์จาก File Explorer มาวางในกรอบนี้";
+        return;
+      }
+    }
+    /* ยังไม่มีโฟลเดอร์หลักในเครื่องนี้ · ชื่อไฟล์ไม่มีเลขงาน = เอาชื่อโฟลเดอร์จากแท็บอื่น หรือที่เครื่องอื่นเคยสแกน */
+    if (!job.name){
+      let nm = "", from = "";
+      Object.keys(TABS).forEach(k => {
+        const j = TABS[k] && TABS[k] !== t && TABS[k].file ? jobFolderName(TABS[k], null).name : "";
+        if (!nm && j && isJobDir(j)){ nm = j; from = "ชื่อไฟล์อีกแท็บ"; }
+      });
+      if (!nm){
+        let L = [];
+        try{ L = await drillJobNames(jobNum); }catch(_){}
+        if (!alive(q)) return;
+        if (L.length){ nm = L[0]; from = "ประวัติที่เคยสแกนงานนี้"; }
+      }
+      if (nm){
+        job.name = nm; job.from = from + " · ไฟล์";
+        job.hint = "โฟลเดอร์งานนี้คือ <b>" + esc(nm) + "</b> \u2014 ได้จาก" + from + " (เลขงาน " + esc(jobNum) + ")";
+      }
+    }
+    syncPath();
+    if (can && seg){
+      $("dhint").innerHTML += "<br>" + (rec ? "ยังไม่ได้อนุญาตให้เปิด <b>" + esc(seg) + "</b> \u2014 " : "ครั้งแรกของเครื่องนี้: ") +
+        "กด <b>เลือกโฟลเดอร์</b> แล้วเลือก <b>" + esc(seg) + "</b> ครั้งเดียว โปรแกรมหาโฟลเดอร์ของงาน <b>" + esc(jobNum) + "</b> ให้เอง ครั้งต่อไปเปิดมาก็เจอเลย";
+    }
+  };
+
   $("dopen").onclick = async () => {
+    const q = ++fseq;
     syncPath();
     /* Chrome/Edge มี showDirectoryPicker อ่านทั้งโฟลเดอร์ย่อยได้ในทีเดียว
        เบราว์เซอร์อื่นตกไปใช้ input webkitdirectory ซึ่งได้ผลเหมือนกัน */
     if (window.showDirectoryPicker){
       try{
         const dir = await window.showDirectoryPicker({ id: "drillnc", mode: "read" });
-        $("dfrom").textContent = "กำลังไล่อ่านชื่อไฟล์\u2026";
-        const names = [];
-        await walkDirHandle(dir, names, 0, tick);
-        return takeNames(names, dir.name, dir);
+        return await takeDir(dir, q);
       }catch(err){
         if (err && err.name === "AbortError") return;   // ผู้ใช้กดยกเลิก
         /* บางที่เปิดไฟล์ตรงจากดิสก์ (file://) API นี้ใช้ไม่ได้ ตกไปทางสำรอง */
@@ -3263,7 +3445,11 @@ $("drill").onclick = () => {
     const dfiles = [...(dt.files || [])];   // หลัง await ตัวแรก dt.files จะว่าง จึงเก็บไว้ก่อน
     const names = [];
     let label = "ที่ลากมาวาง", root = null;
+    const q = ++fseq;
     const hs = (await Promise.all(hps)).filter(Boolean);
+    if (hs.length === 1 && hs[0].kind === "directory" && await asRoot(hs[0])){   // v6.9: ลากโฟลเดอร์หลักมา = หาโฟลเดอร์งานให้
+      try{ return await takeDir(hs[0], q); }catch(_){ if (!alive(q)) return; }
+    }
     if (hs.length === 1 && hs[0].kind === "directory"){
       $("dfrom").textContent = "กำลังไล่อ่านชื่อไฟล์\u2026";
       try{ await walkDirHandle(hs[0], names, 0, tick); root = hs[0]; label = root.name; }
@@ -3291,7 +3477,8 @@ $("drill").onclick = () => {
   recalc();
   $("modal").className = "on";
   mirPaint(t);
-  setTimeout(() => $("dtext").focus(), 30);
+  setTimeout(() => { const x = $("dtext"); if (x) x.focus(); }, 30);
+  autoFind().catch(() => {});             // v6.9: เปิดมาแล้วหาโฟลเดอร์งานให้เลย
 };
 
 $("undodr").onclick = () => {
